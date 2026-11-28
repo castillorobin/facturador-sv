@@ -88,7 +88,7 @@ $company = $dteOriginal->company;
         ];
 
         // 4. Enviar a la API
-        $response = Http::timeout(60)->post('http://18.207.95.69:7122/api/procesar-dte', $payload);
+        $response = Http::withoutVerifying()->timeout(60)->post('https://localhost:7122/api/procesar-dte', $payload);
 
         if ($response->successful()) {
             $respuestaAPI = $response->object();
