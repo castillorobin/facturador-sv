@@ -179,7 +179,7 @@ class DteController extends Controller
 
     try {
         // Usamos el cliente HTTP de Laravel (más limpio que cURL)
-        $response = Http::withoutVerifying()->timeout(30)->post('https://localhost:7122/api/procesar-dte', $payload);
+        $response = Http::withoutVerifying()->timeout(30)->post('http://18.207.95.69:7122/api/procesar-dte', $payload);
 
         if ($response->successful()) {
             $respuestaAPI = $response->object(); // Usamos object para acceder como $respuestaAPI->campo
@@ -275,7 +275,7 @@ class DteController extends Controller
             ];
 
             try {
-                $response = Http::withoutVerifying()->timeout(60)->post('https://localhost:7122/api/generar-pdf', $payload);
+                $response = Http::withoutVerifying()->timeout(60)->post('http://18.207.95.69:7122/api/generar-pdf', $payload);
 
                 if ($response->successful()) {
                     return response($response->body(), 200)
@@ -316,7 +316,7 @@ class DteController extends Controller
                 ];
 
                 try {
-                    $response = Http::withoutVerifying()->timeout(60)->post('https://localhost:7122/api/enviar-correo', $payload);
+                    $response = Http::withoutVerifying()->timeout(60)->post('http://18.207.95.69:7122/api/enviar-correo', $payload);
 
                     if ($response->successful()) {
                         return back()->with('success', '¡Correo reenviado exitosamente al cliente!');
@@ -359,7 +359,7 @@ class DteController extends Controller
                     ];
 
                     try {
-                        $response = Http::withoutVerifying()->post('https://localhost:7122/api/anular-dte', $datosParaAPI);
+                        $response = Http::withoutVerifying()->post('http://18.207.95.69:7122/api/anular-dte', $datosParaAPI);
 
                         if ($response->successful()) {
                             $res = $response->json();
@@ -404,7 +404,7 @@ class DteController extends Controller
 
                     try {
                         // Usamos post directo con el array
-                        $response = Http::withoutVerifying()->timeout(60)->post('https://localhost:7122/api/anular-dte', $payload);
+                        $response = Http::withoutVerifying()->timeout(60)->post('http://18.207.95.69:7122/api/anular-dte', $payload);
 
                         if ($response->successful()) {
                             $data = $response->json();
@@ -478,7 +478,7 @@ class DteController extends Controller
                         'PasswordPrivado' => $dte->company->password_privado,
                     ];
 
-                    $response = Http::withoutVerifying()->post('https://localhost:7122/api/contingencia', $payload);
+                    $response = Http::withoutVerifying()->post('http://18.207.95.69:7122/api/contingencia', $payload);
                     $data = $response->json();
 
                     if (isset($data['selloRecibido'])) {
@@ -509,7 +509,7 @@ class DteController extends Controller
                         'VersionDte' => ($dte->tipo_dte == '01' ? 1 : 3),
                     ];
 
-                    $response = Http::withoutVerifying()->post('https://localhost:7122/api/procesar-dte', $payload);
+                    $response = Http::withoutVerifying()->post('http://18.207.95.69:7122/api/procesar-dte', $payload);
                     $data = $response->json();
 
                     if (isset($data['selloRecibido'])) {
