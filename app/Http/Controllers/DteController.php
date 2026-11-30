@@ -152,16 +152,16 @@ class DteController extends Controller
     $company = $dte->company;
     
     // Selección dinámica de estructura y versión
-    if ($dte->tipo_dte === '03') {
-        $dteJson = $dteService->generarEstructura03($dte);
-        $version = 3;
-    } elseif ($dte->tipo_dte === '14') { 
-        $dteJson = $dteService->generarEstructura14($dte);
-        $version = 1;
-    }else {
-        $dteJson = $dteService->generarEstructura01($dte);
-        $version = 1;
-    } 
+   if ($dte->tipo_dte === '03') {
+    $dteJson = $dteService->generarEstructura03($dte);
+    $version = 4;
+} elseif ($dte->tipo_dte === '14') {
+    $dteJson = $dteService->generarEstructura14($dte);
+    $version = 2;
+} else {
+    $dteJson = $dteService->generarEstructura01($dte);
+    $version = 2;
+}
  
     $payload = [
         'Usuario'          => (string) $company->api_usuario,   // Antes estático: 032267824
@@ -398,7 +398,7 @@ class DteController extends Controller
                         'TipoDte' => '99', // <--- Asegúrate que tu API reconozca 99 como "Invalidación"
                         'CodigoGeneracion' => $jsonInvalidacion['identificacion']['codigoGeneracion'], // El nuevo UUID
                         'NumControl' => null, // La invalidación no lleva número de control propio
-                        'VersionDte' => 2,    // La invalidación suele ser Versión 2
+                        'VersionDte' => 3,    // La invalidación suele ser Versión 2
                         'CorreoCliente' => $dte->customer->email
                     ];
 

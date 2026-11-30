@@ -83,7 +83,7 @@ $company = $dteOriginal->company;
             'TipoDte' => '05',
             'CodigoGeneracion' => $nuevaNota->codigo_generacion,
             'NumControl' => $nuevaNota->numero_control,
-            'VersionDte' => 3, // Notas de Crédito suelen ser versión 3
+            'VersionDte' => 4, // Notas de Crédito suelen ser versión 4
             'CorreoCliente' => $dteOriginal->customer->email
         ];
 
