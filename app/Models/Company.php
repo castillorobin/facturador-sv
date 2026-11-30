@@ -29,6 +29,8 @@ class Company extends Model
         'api_password',
         'password_privado',
         'ambiente',
+        'distrito',
+        'tipo_regimen',
     ];
 
     public function users(): HasMany

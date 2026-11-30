@@ -26,7 +26,8 @@ class Customer extends Model
         'direccion_complemento', 
         'telefono', 
         'email',
-        'tipo',
+        'tipo',  
+        'distrito',
     ];
 
        public function dtes(): HasMany
