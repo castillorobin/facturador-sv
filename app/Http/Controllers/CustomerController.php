@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Dte;
 use Illuminate\Http\Request;
 
+use App\Models\Distrito;
+use Illuminate\Http\JsonResponse;
 
 
 class CustomerController extends Controller
@@ -22,6 +24,25 @@ class CustomerController extends Controller
         return view('customers.index', compact('customers'));
     }
 
+    public function getMunicipios(string $departamento): JsonResponse
+    {
+        $municipios = Municipio::where('departamento_codigo', $departamento)
+            ->orderBy('codigo')
+            ->get(['codigo', 'valor']);
+
+        return response()->json($municipios);
+    }
+
+    public function getDistritos(string $departamento, string $municipio): JsonResponse
+    {
+        $distritos = Distrito::where('departamento_codigo', $departamento)
+            ->where('municipio_codigo', $municipio)
+            ->orderBy('codigo')
+            ->get(['codigo', 'valor']);
+
+        return response()->json($distritos);
+    }
+ 
     public function create()
     {
         $departamentos = Departamento::orderBy('valor')->get();

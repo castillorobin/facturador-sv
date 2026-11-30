@@ -83,6 +83,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/dtes/{id}', [DteController::class, 'destroy'])->name('dtes.destroy');
     
 
+    // Catálogos dinámicos de ubicación (DTE v2.0)
+Route::get('/catalogos/municipios/{departamento}', [CustomerController::class, 'getMunicipios'])
+    ->name('catalogos.municipios');
+Route::get('/catalogos/distritos/{departamento}/{municipio}', [CustomerController::class, 'getDistritos'])
+    ->name('catalogos.distritos');
+
     // Ruta para MOSTRAR el formulario (la que cargaste ahorita)
 Route::get('/contingencia/notificar', function () {
     return view('contingencia.evento');
