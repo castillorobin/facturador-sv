@@ -82,10 +82,11 @@
 
                     <div>
                         <x-input-label for="departamento" value="Departamento" />
-                        <select name="departamento" id="departamento" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                        <select name="departamento" id="departamento" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                            <option value="">-- Seleccione --</option>
                             @foreach($departamentos as $depto)
-                                <option value="{{ $depto->codigo }}" {{ $company->departamento == $depto->codigo ? 'selected' : '' }}>
-                                    {{ $depto->valor }}
+                                <option value="{{ $depto->codigo }}" {{ old('departamento', $company->departamento) == $depto->codigo ? 'selected' : '' }}>
+                                    {{ $depto->codigo }} - {{ $depto->valor }}
                                 </option>
                             @endforeach
                         </select>
@@ -93,12 +94,36 @@
 
                     <div>
                         <x-input-label for="municipio" value="Municipio" />
-                        <select name="municipio" id="municipio" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                        <select name="municipio" id="municipio"
+                                data-selected="{{ old('municipio', $company->municipio) }}"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                            <option value="">-- Seleccione Municipio --</option>
                             @foreach($municipios as $muni)
-                                <option value="{{ $muni->codigo }}" {{ $company->municipio == $muni->codigo ? 'selected' : '' }}>
-                                    {{ $muni->valor }}
+                                <option value="{{ $muni->codigo }}" {{ old('municipio', $company->municipio) == $muni->codigo ? 'selected' : '' }}>
+                                    {{ $muni->codigo }} - {{ $muni->valor }}
                                 </option>
                             @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <x-input-label for="distrito" value="Distrito (CAT-008)" />
+                        <select name="distrito" id="distrito"
+                                data-selected="{{ old('distrito', $company->distrito) }}"
+                                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" required>
+                            <option value="">-- Seleccione Distrito --</option>
+                        </select>
+                        <x-input-error class="mt-2" :messages="$errors->get('distrito')" />
+                    </div>
+
+                    <div>
+                        <x-input-label for="tipo_regimen" value="Tipo de Régimen (Solo Exportación)" />
+                        <select name="tipo_regimen" id="tipo_regimen" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">
+                            <option value="">No aplica</option>
+                            <option value="EX-1" {{ old('tipo_regimen', $company->tipo_regimen) == 'EX-1' ? 'selected' : '' }}>EX-1 | Exportación Definitiva</option>
+                            <option value="EX-2" {{ old('tipo_regimen', $company->tipo_regimen) == 'EX-2' ? 'selected' : '' }}>EX-2 | Exportación Temporal</option>
+                            <option value="EX-3" {{ old('tipo_regimen', $company->tipo_regimen) == 'EX-3' ? 'selected' : '' }}>EX-3 | Re-Exportación</option>
+                            <option value="TA-1" {{ old('tipo_regimen', $company->tipo_regimen) == 'TA-1' ? 'selected' : '' }}>TA-1 | Tránsito Aduanero</option>
                         </select>
                     </div>
 
@@ -106,8 +131,7 @@
                         <x-input-label for="direccion_complemento" value="Dirección Completa" />
                         <x-text-input id="direccion_complemento" name="direccion_complemento" type="text" class="mt-1 block w-full" :value="old('direccion_complemento', $company->direccion_complemento)" required />
                     </div>
-                </div>
-
+</div>
                 <hr class="my-8">
 
                 <header>
@@ -181,11 +205,80 @@
     // Llenamos los inputs que SI se van al controlador
     $('#cod_actividad').val(codigo);
     $('#actividadd').val(descripcion); 
+
+    
 });
 
             selectActividad.on('select2:unselect', function (e) {
                 $('#cod_actividad').val('');
             });
+
+const $depto = $('#departamento');
+            const $muni = $('#municipio');
+            const $dist = $('#distrito');
+
+            function cargarMunicipios(deptoCod, muniPre = '', distPre = '') {
+                $muni.html('<option value="">Cargando...</option>');
+                $dist.html('<option value="">-- Seleccione Distrito --</option>');
+
+                if (!deptoCod) {
+                    $muni.html('<option value="">-- Seleccione Municipio --</option>');
+                    return;
+                }
+
+                $.get(`/catalogos/municipios/${deptoCod}`, function (data) {
+                    let options = '<option value="">-- Seleccione Municipio --</option>';
+                    data.forEach(function (m) {
+                        const sel = String(m.codigo) === String(muniPre) ? 'selected' : '';
+                        options += `<option value="${m.codigo}" ${sel}>${m.codigo} - ${m.valor}</option>`;
+                    });
+                    $muni.html(options);
+
+                    if (muniPre) {
+                        cargarDistritos(deptoCod, muniPre, distPre);
+                    }
+                });
+            }
+
+            function cargarDistritos(deptoCod, muniCod, distPre = '') {
+                $dist.html('<option value="">Cargando...</option>');
+
+                if (!deptoCod || !muniCod) {
+                    $dist.html('<option value="">-- Seleccione Distrito --</option>');
+                    return;
+                }
+
+                $.get(`/catalogos/distritos/${deptoCod}/${muniCod}`, function (data) {
+                    let options = '<option value="">-- Seleccione Distrito --</option>';
+                    data.forEach(function (d) {
+                        const sel = String(d.codigo) === String(distPre) ? 'selected' : '';
+                        options += `<option value="${d.codigo}" ${sel}>${d.codigo} - ${d.valor}</option>`;
+                    });
+                    $dist.html(options);
+
+                    if (!distPre && data.length === 1) {
+                        $dist.val(data[0].codigo);
+                    }
+                });
+            }
+
+            $depto.on('change', function () {
+                cargarMunicipios($(this).val());
+            });
+
+            $muni.on('change', function () {
+                cargarDistritos($depto.val(), $(this).val());
+            });
+
+            // Precarga automática al abrir Edit
+            const initDepto = $depto.val();
+            const initMuni = $muni.data('selected') || $muni.val();
+            const initDist = $dist.data('selected') || $dist.val();
+
+            if (initDepto) {
+                cargarMunicipios(initDepto, initMuni, initDist);
+            }
+
         });
     </script>
 </x-app-layout>

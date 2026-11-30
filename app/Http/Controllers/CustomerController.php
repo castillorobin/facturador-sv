@@ -69,6 +69,7 @@ class CustomerController extends Controller
             'telefono' => 'nullable|string',
             'email' => 'nullable|email',
             'tipo' => 'nullable|string',
+            'distrito' => 'nullable|string',
         ]);
 
 

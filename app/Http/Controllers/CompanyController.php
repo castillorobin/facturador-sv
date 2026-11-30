@@ -42,6 +42,8 @@ class CompanyController extends Controller
             'desc_actividad' => 'required|string',
             'departamento' => 'required|string|size:2',
             'municipio' => 'required|string|size:2',
+            'distrito' => 'required|string|size:2',
+            'tipo_regimen' => 'nullable|string|size:10',
             'direccion_complemento' => 'required|string',
             'telefono' => 'required|string',
             'email' => 'required|email',
@@ -50,6 +52,9 @@ class CompanyController extends Controller
             'api_password' => 'nullable|string',
             'password_privado' => 'nullable|string',
             'ambiente' => 'required|in:00,01',
+           
+    
+   
         ]);
 
         $company->update($data);
